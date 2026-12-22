@@ -178,7 +178,6 @@ def train_ddp(rank, world_size, args, webd_dir):
     # W&B Configuration
     WANDB_PROJECT = "act-simple"
     WANDB_ENTITY = None
-    WANDB_API_KEY = "f25e8c35a0cd601c2cafcdbfd698ce8cfba25a9c"
 
     # Set device for this process
     device = torch.device(f"cuda:{rank}")
@@ -194,9 +193,10 @@ def train_ddp(rank, world_size, args, webd_dir):
         print(f"Checkpoint directory: {CHECKPOINT_DIR}")
 
         # Initialize W&B only on rank 0
-        if not os.getenv("WANDB_API_KEY"):
-            os.environ["WANDB_API_KEY"] = WANDB_API_KEY
-        
+        if not wandb.api.api_key:
+            print("No W&B API key found (WANDB_API_KEY or `wandb login`): logging this run offline")
+            os.environ.setdefault("WANDB_MODE", "offline")
+
         wandb.init(project=WANDB_PROJECT, entity=WANDB_ENTITY, name=RUN_NAME, config={
             # Environment
             "data_dir": DATA_DIR,
